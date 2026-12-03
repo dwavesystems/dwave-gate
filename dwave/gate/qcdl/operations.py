@@ -1299,7 +1299,8 @@ def leak(qubit: QCDLModule, probability: ProbabilityType = 1.0) -> None:
     A "leaked" state represents a physical qubit that is not in the
     two-level computational subspace representing :math:`\ket{0}`
     and :math:`\ket{1}`.
-   If the qubit is in a leakage state already, does nothing.
+
+    If the qubit is in a leakage state already, does nothing.
 
     Args:
         qubit : A qubit to be forced into a leakage state.
@@ -1327,12 +1328,12 @@ def leak(qubit: QCDLModule, probability: ProbabilityType = 1.0) -> None:
 def seep(qubit: QCDLModule, probability: ProbabilityType = 1.0) -> None:
     """Forces a leaked qubit into the codespace. 
     
-   A "leaked" state represents a physical qubit that is not in the
-   two-level computational subspace representing :math:`\ket{0}`
-   and :math:`\ket{1}` (the codespace). This operation sets the state
-   randomly to :math:`\ket{0}` or :math:`\ket{1}`. 
+    A "leaked" state represents a physical qubit that is not in the
+    two-level computational subspace representing :math:`\ket{0}`
+    and :math:`\ket{1}` (the codespace). This operation sets the state
+    randomly to :math:`\ket{0}` or :math:`\ket{1}`. 
               
-   If the qubit is in the codespace, does nothing.
+    If the qubit is in the codespace, does nothing.
 
     Args:
         qubit : A qubit to be forced from a leakage state into the codespace.
