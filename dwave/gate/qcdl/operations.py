@@ -1294,9 +1294,12 @@ def rzz(qubit1: QCDLModule, qubit2: QCDLModule, theta: AngleType) -> None:
 
 @_validate_qubit_args
 def leak(qubit: QCDLModule, probability: ProbabilityType = 1.0) -> None:
-    """Forces a qubit into a "leaked" state, i.e. forces a qubit out of the codespace.
-       Note that this assumes the qubit is not already in a leakage state.
-       If the qubit is in a leakage state already, nothing happens.
+    """Forces a qubit out of the codespace.
+    
+    A "leaked" state represents a physical qubit that is not in the
+    two-level computational subspace representing :math:`\ket{0}`
+    and :math:`\ket{1}`.
+       If the qubit is in a leakage state already, does nothing.
 
     Args:
         qubit : A qubit to be forced into a leakage state.
@@ -1322,9 +1325,14 @@ def leak(qubit: QCDLModule, probability: ProbabilityType = 1.0) -> None:
 
 @_validate_qubit_args
 def seep(qubit: QCDLModule, probability: ProbabilityType = 1.0) -> None:
-    """Forces a qubit out of the codespace back into the codespace randomly into |0> or |1> state.
-       Note that this assumes the qubit is in a leakage state. If the qubit is in the codespace,
-       nothing happens.
+    """Forces a leaked qubit into the codespace. 
+    
+       A "leaked" state represents a physical qubit that is not in the
+       two-level computational subspace representing :math:`\ket{0}`
+       and :math:`\ket{1}` (the codespace). This operation sets the state
+       randomly to :math:`\ket{0}` or :math:`\ket{1}`. 
+              
+       If the qubit is in the codespace, does nothing.
 
     Args:
         qubit : A qubit to be forced from a leakage state into the codespace.
