@@ -9,7 +9,6 @@ dwave-gate
     :maxdepth: 1
 
     api_ref
-    workflow
 
 About dwave-gate
 ================
@@ -23,3 +22,4 @@ Usage Information
 
 *   :ref:`index_concepts` for terminology
 *   :ref:`qpu_gate_model_intro`
+*   :ref:`qpu_workflow_gm`
