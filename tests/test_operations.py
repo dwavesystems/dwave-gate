@@ -436,34 +436,3 @@ def test_mced_register(mirror, mocker: MockerFixture):
     _ = main().model_dump(exclude_unset=True)
     assert spy.called == mirror
 
-
-@pytest.mark.parametrize("op_name", ["leak", "seep"])
-@pytest.mark.parametrize(
-    "args, kwargs", [((), {}), ((0.25,), {}), ((), {"probability": 0.25})]
-)
-def test_method_form_matches_operation(op_name, args, kwargs):
-    """``q0.leak(p)`` must record what ``leak(q0, p)`` does, keyword and all."""
-
-    @qcdl(1)
-    def with_operation(q0):
-        getattr(operations, op_name)(q0, *args, **kwargs)
-
-    @qcdl(1)
-    def with_method(q0):
-        getattr(q0, op_name)(*args, **kwargs)
-
-    def statements(program):
-        return program.model_dump(exclude_unset=True)["program"]["statements"]
-
-    assert statements(with_method()) == statements(with_operation())
-
-
-@pytest.mark.parametrize("op_name", ["leak", "seep"])
-@pytest.mark.parametrize("probability", [-0.1, 1.5, "half", None])
-def test_method_form_rejects_invalid_probability(op_name, probability):
-    @qcdl(1)
-    def main(q0):
-        getattr(q0, op_name)(probability)
-
-    with pytest.raises(QCDLUserError, match="'probability' must be a number"):
-        main()

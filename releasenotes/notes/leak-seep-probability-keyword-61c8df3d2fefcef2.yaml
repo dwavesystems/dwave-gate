@@ -5,9 +5,3 @@ fixes:
     positional argument, but the service reads it only as the ``probability``
     keyword, so every call used the default of 1.0. It is now sent as a
     keyword.
-  - |
-    The method forms ``q0.leak()`` and ``q0.seep()`` now go through the
-    ``leak`` and ``seep`` operations, so they validate ``probability`` and
-    record the same statement as ``leak(q0)`` and ``seep(q0)``. Previously a
-    positional probability given to the method form was also dropped by the
-    service, and an out-of-range one was not rejected.
