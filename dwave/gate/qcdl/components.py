@@ -58,6 +58,11 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
+# Methods on a QCDLModule handled by the operation function of the same name in
+# ``operations``, rather than appended as given. The service reads their
+# probability only as a keyword, and drops a positional one.
+_OPERATION_METHODS = frozenset({"leak", "seep"})
+
 
 class StatementToHashEncoder(json.JSONEncoder):
     """Support converting a qcdl statement into something jsonifiable
@@ -525,17 +530,32 @@ class Procedure(IndexerMixin):
 
 
 class QCDLStatementBridge:
-    """Object that tracks if a getattr from QCDLModule ever gets resolved"""
+    """Object that tracks if a getattr from QCDLModule ever gets resolved
 
-    def __init__(self, proc: Procedure, qubit_name: str, method_name: str):
+    If ``operation`` is given, calling the bridge calls it instead of
+    appending the statement as given, so that the method form of an operation
+    is validated and recorded exactly as the operation function would.
+    """
+
+    def __init__(
+        self,
+        proc: Procedure,
+        qubit_name: str,
+        method_name: str,
+        operation: Callable[..., None] | None = None,
+    ):
         self._proc = proc
         self._qubit_name = qubit_name
         self._method_name = method_name
+        self._operation = operation
 
     def __str__(self) -> str:
         return "method %s.%s" % (self._qubit_name, self._method_name)
 
     def __call__(self, *args: Any, **kwargs: Any) -> None:
+        if self._operation is not None:
+            self._operation(*args, **kwargs)
+            return
         self._proc.add_statement(self._qubit_name, self._method_name, args, kwargs)
 
 
@@ -2223,6 +2243,11 @@ class QCDLModule(QCDLModuleContainer):
         convenience mechanism for appending an instruction that you know the
         compiler or simulator would accept.
 
+        The exceptions are ``leak`` and ``seep``: ``q0.leak(p)`` is handled
+        by :func:`~dwave.gate.qcdl.operations.leak`, and likewise for
+        ``seep``, so their probability is validated and sent as the keyword
+        the service reads.
+
         Args:
             name (str): The name of the instruction.
 
@@ -2234,10 +2259,17 @@ class QCDLModule(QCDLModuleContainer):
         """
         # NOTE: this does not validate whether the procedure/method exists or not
 
+        operation = None
+        if name in _OPERATION_METHODS:
+            # deferred, as operations imports this module
+            from . import operations
+
+            operation = functools.partial(getattr(operations, name), self)
+
         # At this point, the returned object is expected to be evaluated as a callable
         # and not actually stored in the qcdl json. A QCDLStatementBridge can help
         # format an appropriate error message if the user intended to get an element.
-        return QCDLStatementBridge(self._proc, self.qcdl_module_name, name)
+        return QCDLStatementBridge(self._proc, self.qcdl_module_name, name, operation)
 
     def __str__(self) -> str:
         return "<QCDLModule %s/%s>" % (self.procedure.name, self.qcdl_module_name)

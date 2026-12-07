@@ -72,7 +72,7 @@ def test_operations(op_name):
     )
 
     # probabilities have defaults, so the call below leaves them out but the
-    # statement still records them
+    # statement still records them, as a keyword
     num_probabilities = sum(
         [
             1
@@ -119,11 +119,13 @@ def test_operations(op_name):
     assert [m.name for m in statement.modules if m.is_qubit] == [
         f"q{i}" for i in range(num_qubits)
     ]
-    assert len(statement.non_module_args) == num_angles + num_probabilities or (
+    assert len(statement.non_module_args) == num_angles or (
         op_name in ["sy", "sydg"] and len(statement.non_module_args) == 1
     )
     if num_registers:
         assert "register" in statement.kwargs
+    if num_probabilities:
+        assert "probability" in statement.kwargs
 
 
 def _count_annotated(op_name, annotation):
@@ -179,7 +181,34 @@ def test_probability_is_recorded(op_name, probability):
     statements = main().model_dump(exclude_unset=True)["program"]["statements"]
     statement = QCDLStatement.model_validate(statements[-1])
     assert statement.op == op_name
-    assert statement.non_module_args == [probability]
+    # the service reads the probability only as a keyword; a positional one
+    # is silently dropped and the default of 1.0 applies
+    assert statement.non_module_args == []
+    assert statement.kwargs == {"probability": probability}
+
+
+@pytest.mark.parametrize("op_name", ["leak", "seep"])
+def test_default_probability_is_recorded(op_name):
+    @qcdl(1)
+    def main(q0):
+        getattr(operations, op_name)(q0)
+
+    statements = main().model_dump(exclude_unset=True)["program"]["statements"]
+    statement = QCDLStatement.model_validate(statements[-1])
+    assert statement.non_module_args == []
+    assert statement.kwargs == {"probability": 1.0}
+
+
+@pytest.mark.parametrize("op_name", ["leak", "seep"])
+def test_probability_can_be_passed_by_keyword(op_name):
+    @qcdl(1)
+    def main(q0):
+        getattr(operations, op_name)(q0, probability=0.25)
+
+    statements = main().model_dump(exclude_unset=True)["program"]["statements"]
+    statement = QCDLStatement.model_validate(statements[-1])
+    assert statement.non_module_args == []
+    assert statement.kwargs == {"probability": 0.25}
 
 
 @pytest.mark.parametrize("op_name", ["leak", "seep"])
@@ -406,3 +435,35 @@ def test_mced_register(mirror, mocker: MockerFixture):
     spy = mocker.spy(dwave.gate.implementations, "mirror_bool_register")
     _ = main().model_dump(exclude_unset=True)
     assert spy.called == mirror
+
+
+@pytest.mark.parametrize("op_name", ["leak", "seep"])
+@pytest.mark.parametrize(
+    "args, kwargs", [((), {}), ((0.25,), {}), ((), {"probability": 0.25})]
+)
+def test_method_form_matches_operation(op_name, args, kwargs):
+    """``q0.leak(p)`` must record what ``leak(q0, p)`` does, keyword and all."""
+
+    @qcdl(1)
+    def with_operation(q0):
+        getattr(operations, op_name)(q0, *args, **kwargs)
+
+    @qcdl(1)
+    def with_method(q0):
+        getattr(q0, op_name)(*args, **kwargs)
+
+    def statements(program):
+        return program.model_dump(exclude_unset=True)["program"]["statements"]
+
+    assert statements(with_method()) == statements(with_operation())
+
+
+@pytest.mark.parametrize("op_name", ["leak", "seep"])
+@pytest.mark.parametrize("probability", [-0.1, 1.5, "half", None])
+def test_method_form_rejects_invalid_probability(op_name, probability):
+    @qcdl(1)
+    def main(q0):
+        getattr(q0, op_name)(probability)
+
+    with pytest.raises(QCDLUserError, match="'probability' must be a number"):
+        main()
