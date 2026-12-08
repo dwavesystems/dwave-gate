@@ -26,7 +26,6 @@ classifiers = [
 ]
 dynamic = ["version"]
 dependencies = [
-    "addict",
     "dwave-cloud-client>=0.14.7,<0.15",
     "numpy>=2,<3",
     "orjson>=3.11,<4",
@@ -43,7 +42,6 @@ Repository = "https://github.com/dwavesystems/dwave-gate.git"
 
 [dependency-groups]
 dev = [
-    "addict==2.4.0",
     "dwave-cloud-client==0.14.7",
     "numpy==2.4.6; python_version<'3.15'",   # latest that supports Python 3.11
     "numpy==2.5.5; python_version>='3.15'",
