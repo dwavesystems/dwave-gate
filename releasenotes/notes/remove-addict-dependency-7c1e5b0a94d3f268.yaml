@@ -1,0 +1,15 @@
+---
+upgrade:
+  - |
+    Remove the ``addict`` dependency. Nested dictionaries returned by
+    ``Statement.args`` and ``Statement.kwargs`` in ``dwave.gate.qcdl`` are now
+    plain :class:`dict` objects that no longer support attribute access, and
+    are no longer copies of the dictionaries in the input.
+fixes:
+  - |
+    Fix the string representation of ``dwave.gate.qcdl.Statement`` rendering
+    dictionary-valued arguments as ``"{}"``.
+  - |
+    Fix ``dwave.gate.qcdl.Statement.condition`` raising :exc:`AttributeError`
+    for a condition set to a dictionary with ``reassign_arg()`` or
+    ``reassign_kwarg()``.

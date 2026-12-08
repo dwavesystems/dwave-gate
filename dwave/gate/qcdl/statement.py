@@ -15,9 +15,7 @@
 from __future__ import annotations
 
 import logging
-from typing import Any, cast
-
-from addict import Addict
+from typing import Any
 
 from .exceptions import QCDLInternalError
 from .models import QCDLStatement
@@ -38,15 +36,12 @@ class Statement:
             raise QCDLInternalError(
                 f"unexpected statement type {type(stmt)} for {stmt}"
             )
-        if not isinstance(stmt, Addict):
-            stmt = Addict(stmt)
-        addict_stmt: Any = cast(Any, stmt)
-        self._orig = addict_stmt.to_dict()
+        self._orig = _copy_containers(stmt)
 
         self.qubit_name = stmt.get("qubit")
-        self.op = stmt["op"]
+        self.op = stmt.get("op")
         self._kwargs = dict(stmt.get("kwargs", {}))
-        self.if_name = addict_stmt.if_name
+        self.if_name = stmt.get("if_name")
 
         self._modules: list[str] = []
 
@@ -178,8 +173,8 @@ class Statement:
         if isinstance(condition, dict):
             _cond: Any = condition
             if _cond.get("type") == "variable":
-                return _cond.variable
-            return _cond.value
+                return _cond.get("variable")
+            return _cond.get("value")
         else:
             return condition
 
@@ -226,3 +221,13 @@ def _get_module_from_arg(arg: Any) -> str | None:
         return arg
 
     return None
+
+
+def _copy_containers(obj: Any) -> Any:
+    # deliberately not copy.deepcopy: statement values can be arbitrary
+    # objects (e.g. elements) that are not deep-copyable
+    if isinstance(obj, dict):
+        return {k: _copy_containers(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return type(obj)(_copy_containers(v) for v in obj)
+    return obj
