@@ -1298,7 +1298,7 @@ def rzz(qubit1: QCDLModule, qubit2: QCDLModule, theta: AngleType) -> None:
 
 @_validate_qubit_args
 def leak(qubit: QCDLModule, probability: ProbabilityType = 1.0) -> None:
-    """Forces a qubit out of the codespace.
+    r"""Forces a qubit out of the codespace.
     
     A "leaked" state represents a physical qubit that is not in the
     two-level computational subspace representing :math:`\ket{0}`
@@ -1325,12 +1325,12 @@ def leak(qubit: QCDLModule, probability: ProbabilityType = 1.0) -> None:
             qcdl_program = forced_leak()
     """
     probability = _check_probability("leak", probability)
-    qubit.procedure.add_statement(None, "leak", [qubit, probability], None)
+    qubit.procedure.add_statement(None, "leak", [qubit], dict(probability=probability))
 
 
 @_validate_qubit_args
 def seep(qubit: QCDLModule, probability: ProbabilityType = 1.0) -> None:
-    """Forces a leaked qubit into the codespace. 
+    r"""Forces a leaked qubit into the codespace. 
     
     A "leaked" state represents a physical qubit that is not in the
     two-level computational subspace representing :math:`\ket{0}`
@@ -1359,4 +1359,4 @@ def seep(qubit: QCDLModule, probability: ProbabilityType = 1.0) -> None:
             qcdl_program = forced_seep()
     """
     probability = _check_probability("seep", probability)
-    qubit.procedure.add_statement(None, "seep", [qubit, probability], None)
+    qubit.procedure.add_statement(None, "seep", [qubit], dict(probability=probability))

@@ -1,0 +1,7 @@
+fixes:
+  - |
+    Fix ``leak`` and ``seep`` ignoring their ``probability`` argument when the
+    program runs. The probability was written into the statement as a
+    positional argument, but the service reads it only as the ``probability``
+    keyword, so every call used the default of 1.0. It is now sent as a
+    keyword.
