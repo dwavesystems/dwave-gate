@@ -28,7 +28,6 @@ dynamic = ["version"]
 dependencies = [
     "dwave-cloud-client>=0.14.7,<0.15",
     "numpy>=2,<3",
-    "orjson>=3.11,<4",
     "pydantic>=2,<3",
     "polars>=1.35",
 ]
@@ -45,7 +44,6 @@ dev = [
     "dwave-cloud-client==0.14.7",
     "numpy==2.4.6; python_version<'3.15'",   # latest that supports Python 3.11
     "numpy==2.5.5; python_version>='3.15'",
-    "orjson==3.12",     # latest that supports 3.10--3.15 as of August 2026
     "polars==1.44.2",
     "pydantic==2.14.3", # latest as of November 2026
     "reno==4.1.0",

@@ -1,0 +1,6 @@
+---
+fixes:
+  - |
+    Drop ``orjson`` in favor of ``pydantic_core`` (available in ``pydantic>2``).
+    It's slightly slower (~1.5x for deserialization), but actively patched for
+    security advisories.
