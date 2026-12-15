@@ -21,7 +21,7 @@ from concurrent.futures import Future, ThreadPoolExecutor
 from functools import cached_property
 from typing import TYPE_CHECKING, Any, NamedTuple, Self
 
-import orjson
+import pydantic_core
 from dwave.cloud.client import Client
 
 from dwave.gate.qcdl.models import QCDLProgram
@@ -199,7 +199,8 @@ class LeapQCDLSimulator:
             from dwave.gate.results import Result
 
             # decode/construct the QCDL result
-            answer = orjson.loads(response.answer_data.read())
+            data = response.answer_data.read()
+            answer = pydantic_core.from_json(data, allow_inf_nan=False)
             result = Result(**answer)
 
             # collect metadata of interest
