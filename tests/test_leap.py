@@ -17,7 +17,7 @@
 import concurrent.futures
 import unittest.mock
 
-import pydantic_core
+import json
 import pytest
 
 from dwave.cloud.client import Client
@@ -109,7 +109,7 @@ class TestLeapQCDLSimulator:
 
         def mock_decode_response(msg, answer_data):
             # write the serialized answer to the "received" answer_data
-            answer_data.write(pydantic_core.to_json(mock_answer))
+            answer_data.write(json.dumps(mock_answer).encode())
             answer_data.seek(0)
             return {'problem_type': 'qcdl', 'answer': answer_data}
 
