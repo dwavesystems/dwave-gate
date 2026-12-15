@@ -28,8 +28,9 @@ dynamic = ["version"]
 dependencies = [
     "dwave-cloud-client>=0.14.7,<0.15",
     "numpy>=2,<3",
-    "pydantic>=2,<3",
     "polars>=1.35",
+    "pydantic>=2,<3",
+    "pydantic-core>=2.12,<3",      # oldest that provides from_json with allow_inf_nan
 ]
 requires-python = ">=3.11"
 
